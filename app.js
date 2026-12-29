@@ -42,7 +42,7 @@ const DEF_CAT=()=>({
   ]
 });
 const NEW_Q=(cfg)=>({id:uid(),criado:new Date().toISOString(),status:'Rascunho',modo:'pacote',cliente:'',contato:'',tipoServ:'',evento:'',data:'',ini:'',fim:'',local:'',
-  diarias:1,assist:0,equipSel:[],extras:[],pacotes:{},margem:cfg.margem,imposto:cfg.imposto,desconto:0,sinal:cfg.sinal,saldoTxt:cfg.saldoTxt,prazo:cfg.prazo,
+  diarias:1,assist:0,custoManual:'',equipSel:[],extras:[],pacotes:{},margem:cfg.margem,imposto:cfg.imposto,desconto:0,sinal:cfg.sinal,saldoTxt:cfg.saldoTxt,prazo:cfg.prazo,
   pagamento:cfg.pagamento,validade:cfg.validade,obs:'',tipoProp:'Detalhada'});
 
 /* ---------- estado e armazenamento ---------- */
@@ -106,12 +106,15 @@ function calc(q){
     r.lines=[{n:q.tipoServ||'Serviço audiovisual',q:1,p:r.sub,sub:r.sub,main:1,scope}];
   }else{
     sv.forEach(s=>{const it=q.pacotes[s.id];if(!it||!it.on)return;
-      const qt=Math.max(1,num(it.q)||1),p=num(it.p);r.lines.push({n:s.nome,q:qt,p,sub:qt*p,main:s.main,scope:s.scope,cond:s.cond,d:s.desc,t:s.tipo})});
+      const qt=Math.max(1,num(it.q)||1),p=num(it.p);r.custoTab=(r.custoTab||0)+qt*num(s.custo);r.lines.push({n:s.nome,q:qt,p,sub:qt*p,main:s.main,scope:s.scope,cond:s.cond,d:s.desc,t:s.tipo})});
     (q.extras||[]).forEach(x=>{if(x.d&&num(x.v))r.lines.push({n:x.d,q:1,p:num(x.v),sub:num(x.v),main:0})});
     r.sub=r.lines.reduce((a,l)=>a+l.sub,0);
     r.desc=Math.min(r.sub,Math.max(0,num(q.desconto)));
     r.total=r.sub-r.desc;
     r.imposto=r.total*num(q.imposto)/100;
+    const man=q.custoManual===''||q.custoManual==null?null:num(q.custoManual);
+    r.custo=man!=null?man:(r.custoTab>0?r.custoTab:null);
+    if(r.custo!=null){r.lucro=r.total-r.imposto-r.custo;r.margemReal=r.total>0?r.lucro/r.total:0}
     const byT={};r.lines.forEach(l=>{if(l.t)byT[l.t]=(byT[l.t]||0)+l.sub});
     r.serv=q.tipoServ||Object.keys(byT).sort((a,b)=>byT[b]-byT[a])[0]||'';
   }
@@ -242,11 +245,13 @@ function vResumo(v){
     ${r.desc?`<div class="ln"><span>Desconto</span><span>- ${brl(r.desc)}</span></div>`:''}
     <div class="ln t"><span>Valor final</span><b>${brl(total)}</b></div>
     <div class="ln"><span>Sinal ${r.pct}%</span><span>${brl(r.sinal)}</span></div><div class="ln"><span>Saldo</span><span>${brl(r.saldo)}</span></div></div>
+  ${q.modo==='custo'?'':`<div class="card"><h3>Custo do serviço</h3><p class="hint">Informe quanto você gasta para fazer este serviço (operador, equipe, deslocamento). Com isso o app calcula lucro e margem. Deixe em branco para usar o custo cadastrado na aba Tabela${r.custoTab>0?' ('+brl(r.custoTab)+')':''}.</p><label>CUSTO ESTIMADO (R$)</label><input data-q="custoManual" type="number" inputmode="decimal" value="${q.custoManual==null?'':esc(q.custoManual)}" placeholder="${r.custoTab>0?r.custoTab:'0'}"></div>`}
   <div class="card"><h3>Pagamento</h3><div class="row"><div><label>SINAL (%)</label><input data-q="sinal" type="number" inputmode="decimal" value="${q.sinal}"></div><div><label>VALIDADE (DIAS)</label><input data-q="validade" type="number" inputmode="numeric" value="${q.validade}"></div></div>
     <label>SALDO</label><input data-q="saldoTxt" value="${esc(q.saldoTxt)}"><label>PRAZO DE ENTREGA</label><input data-q="prazo" value="${esc(q.prazo)}">
     <label>STATUS</label><select data-q="status">${opt(STATUS,q.status)}</select></div>
   <button class="btn red full" id="rs">Salvar orçamento</button><button class="btn full" id="rp">Ir para a proposta</button>`;
-  v.oninput=v.onchange=e=>{const f=e.target.dataset.q;if(!f)return;q[f]=['sinal','validade'].includes(f)?num(e.target.value):e.target.value;updBar()};
+  v.oninput=v.onchange=e=>{const f=e.target.dataset.q;if(!f)return;q[f]=['sinal','validade'].includes(f)?num(e.target.value):e.target.value;updBar();
+    if(e.type==='change'&&(f==='custoManual'||f==='sinal')){const y=window.scrollY;vResumo(v);window.scrollTo(0,y)}};
   $('rs').onclick=()=>$('barb').click();$('rp').onclick=()=>{S.tab='Proposta';render()};
 }
 
@@ -311,7 +316,7 @@ function vDash(v){
 
 function vTab(v){
   const c=S.cat;
-  v.innerHTML=`<div class="card"><h3>Tabela de serviços</h3><p class="hint">Toque no valor para editar. <b>Mín / Médio / Máx</b> são a faixa de referência; <b>Preço</b> é o valor que já entra no orçamento. Vale nos dois celulares.</p>
+  v.innerHTML=`<div class="card"><h3>Tabela de serviços</h3><p class="hint">Toque no valor para editar. <b>Mín / Médio / Máx</b> são a faixa de referência; <b>Preço</b> entra no orçamento; <b>Seu custo</b> alimenta o lucro e a margem. Vale nos dois celulares.</p>
     <div id="tbl"></div>
     <div class="grp">ADICIONAR SERVIÇO</div><div class="row"><input id="sg" placeholder="Grupo (ex.: Filmmaker)"><input id="sn" placeholder="Nome do serviço"></div>
     <div class="row3" style="margin-top:8px"><input id="smin" type="number" inputmode="decimal" placeholder="Mín"><input id="smed" type="number" inputmode="decimal" placeholder="Médio"><input id="smax" type="number" inputmode="decimal" placeholder="Máx"></div>
@@ -320,7 +325,8 @@ function vTab(v){
     <button class="btn full" id="reset">Restaurar valores originais</button>`;
   const draw=()=>{const g={};c.servicos.forEach(s=>(g[s.grupo]=g[s.grupo]||[]).push(s));
     $('tbl').innerHTML=Object.keys(g).map(k=>`<div class="grp">${esc(k)}</div>`+g[k].map(s=>`<div class="sv" data-s="${s.id}"><div style="display:flex;gap:6px"><input data-k="nome" value="${esc(s.nome)}" style="font-size:15px"><button class="x" data-x>×</button></div><small style="color:var(--mu)">valor por ${esc(s.unidade)}</small>
-      <div class="q4"><label>MÍN<input data-k="min" type="number" inputmode="decimal" value="${s.min||''}"></label><label>MÉDIO<input data-k="medio" type="number" inputmode="decimal" value="${s.medio||''}"></label><label>MÁX<input data-k="max" type="number" inputmode="decimal" value="${s.max||''}"></label><label style="color:var(--red)">PREÇO<input data-k="preco" type="number" inputmode="decimal" value="${s.preco||''}"></label></div></div>`).join('')).join('')};
+      <div class="q4"><label>MÍN<input data-k="min" type="number" inputmode="decimal" value="${s.min||''}"></label><label>MÉDIO<input data-k="medio" type="number" inputmode="decimal" value="${s.medio||''}"></label><label>MÁX<input data-k="max" type="number" inputmode="decimal" value="${s.max||''}"></label><label style="color:var(--red)">PREÇO<input data-k="preco" type="number" inputmode="decimal" value="${s.preco||''}"></label></div>
+      <label style="margin-top:8px;font-size:10px">SEU CUSTO POR ${esc((s.unidade||'').toUpperCase())} (R$), usado no lucro<input data-k="custo" type="number" inputmode="decimal" value="${s.custo||''}" placeholder="opcional" style="margin-top:3px"></label></div>`).join('')).join('')};
   draw();let t;const later=()=>{clearTimeout(t);t=setTimeout(saveCat,600)};
   v.oninput=e=>{const k=e.target.dataset.k;if(!k)return;const s=c.servicos.find(x=>x.id===e.target.closest('[data-s]').dataset.s);s[k]=k==='nome'?e.target.value:num(e.target.value);later()};
   v.onclick=e=>{const b=e.target.closest('[data-x]');if(b){const id=b.closest('[data-s]').dataset.s;if(confirm('Excluir este serviço da tabela?')){c.servicos=c.servicos.filter(x=>x.id!==id);delete S.cur.pacotes[id];draw();saveCat()}}};
