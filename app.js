@@ -178,7 +178,7 @@ function drawModo(){
     const g={};S.cat.servicos.forEach(s=>(g[s.grupo]=g[s.grupo]||[]).push(s));
     box.innerHTML=`<div class="card"><h3>Serviços <small>valores editáveis na aba Tabela</small></h3>${Object.keys(g).map(k=>`<div class="grp">${esc(k)}</div>`+g[k].map(s=>{
       const it=q.pacotes[s.id]||{on:false,q:1,p:s.preco};
-      return `<div class="opt ${it.on?'on':''}" data-s="${s.id}" style="display:block"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--tx);font-size:14px"><input type="checkbox" data-sc ${it.on?'checked':''} style="width:20px;height:20px;accent-color:var(--red)"><span style="flex:1">${esc(s.nome)}<br><small style="color:var(--mu)">${esc(s.desc)}</small></span></label>
+      return `<div class="opt ${it.on?'on':''}" data-s="${s.id}" style="display:block"><label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--tx);font-size:14px"><input type="checkbox" data-sc ${it.on?'checked':''} ><span style="flex:1">${esc(s.nome)}<br><small style="color:var(--mu)">${esc(s.desc)}</small></span></label>
       <div class="row" ${it.on?'':'hidden'} style="margin-top:8px"><div><label>QTD</label><input type="number" inputmode="numeric" min="1" data-sq value="${it.q}"></div><div><label>VALOR POR ${esc((s.unidade||'').toUpperCase())} (R$)</label><input type="number" inputmode="decimal" data-sp value="${it.p||''}"></div></div>
       <div class="warn" data-w></div></div>`}).join('')).join('')}</div>
       <div class="card"><h3>Outros itens</h3><div id="exs"></div><div class="row"><input id="xd" placeholder="Descrição"><input id="xv" type="number" inputmode="decimal" placeholder="R$"></div><button class="btn full" id="xadd">+ Adicionar item</button></div>`;
