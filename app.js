@@ -23,12 +23,6 @@ const DEF_CAT=()=>({
     {id:'e11',grupo:'Drone',nome:'Drone DJI Mini 5 Pro',preco:250}
   ],
   servicos:[
-    {id:'aereo',grupo:'Pacotes de captação',nome:'Captação aérea',desc:'Até 2h de captação: piloto, drone e até 3 baterias',unidade:'diária 2h',tipo:'Drone',min:0,medio:0,max:0,preco:0,main:1,
-      scope:['Planejamento de voo: definição dos melhores ângulos, movimentos e pontos de interesse antes da operação.','Operação profissional: piloto, drone e até três baterias para uma janela total de captação de até duas horas.','Imagens do imóvel e do entorno: fachada, acessos, implantação, vizinhança, vistas e diferenciais de localização.','Movimentos cinematográficos: aproximação, afastamento, órbita, panorâmica, travelling aéreo e tomadas verticais.','Entrega dos arquivos: material bruto selecionado, organizado e disponibilizado em alta resolução e color correction.'],
-      cond:'Operação condicionada ao clima, à segurança e às regras aplicáveis ao local. Reagendamento por chuva ou vento inviável. Deslocamento fora da cidade sob consulta.'},
-    {id:'filmagem',grupo:'Pacotes de captação',nome:'Filmagem profissional',desc:'Até 4h de captação: câmera, lentes, iluminação e microfones',unidade:'diária 4h',tipo:'Filmmaker',min:0,medio:0,max:0,preco:0,main:1,
-      scope:['Operador e setup de câmera: câmera profissional, lentes e acessórios de estabilização adequados à locação, iluminação, microfones.','Captação interna e externa: ambientes, fachada, detalhes construtivos, acabamentos e diferenciais do imóvel.','Direção visual: orientação de enquadramento, posicionamento e ritmo para obter imagens consistentes.','Entrega dos arquivos: material bruto selecionado, organizado e disponibilizado em alta resolução. Color correction.'],
-      cond:'Hora adicional e deslocamento fora da cidade sob consulta. Não inclui edição, roteiro, atores. Formatos vertical e horizontal.'},
     {id:'freela',grupo:'Filmmaker',nome:'Freela para produtoras',desc:'Câmera, operação e drone',unidade:'diária',tipo:'Freela produtora',min:600,medio:700,max:800,preco:700,main:1},
     {id:'diaria',grupo:'Filmmaker',nome:'Diária de captação',desc:'Evento, institucional ou conteúdo',unidade:'diária',tipo:'Filmmaker',min:600,medio:800,max:1000,preco:800,main:1},
     {id:'drone',grupo:'Filmmaker',nome:'Drone (adicional)',desc:'Adicional na diária',unidade:'adicional',tipo:'Drone',min:300,medio:400,max:500,preco:400,main:0},
